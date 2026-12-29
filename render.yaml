@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: on-luat-su
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt && npm --prefix frontend ci && npm --prefix frontend run build
+    startCommand: python backend/scripts/seed_de1.py && uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips=*
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: on-luat-su-db
+          property: connectionString
+databases:
+  - name: on-luat-su-db
+    databaseName: on_luat_su
+    user: on_luat_su_user
+    plan: free
+    region: oregon
